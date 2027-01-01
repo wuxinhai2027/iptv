@@ -1,0 +1,25 @@
+name: Daily IPTV Clean
+
+on:
+  schedule:
+    - cron: '0 3 * * *'      # 每天 UTC 03:00（北京时间 11:00）
+  workflow_dispatch:          # 支持手动触发
+
+jobs:
+  clean:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Run cleaner
+        run: python3 cleaner.py
+
+      - name: Commit playlist
+        run: |
+          git config user.name "github-actions"
+          git config user.email "actions@github.com"
+          git add playlist.m3u
+          git commit -m "Update playlist $(date -u +%Y-%m-%d)" || echo "no changes"
+          git push
